@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jucas & Ju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep: #1a0b2e;
+    --bg-mid: #2d1250;
+    --purple-1: #7b2fd6;
+    --purple-2: #9b4fe8;
+    --purple-light: #c9a6f0;
+    --lavender: #e9d9fb;
+    --purple-dark-text: #3a1052;
+    --purple-mid-text: #5a1f82;
+    --glow: #b56aef;
+    --red-1: #e21c3d;
+    --red-2: #9c0e23;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden;
+    background: radial-gradient(ellipse at 50% 30%, var(--bg-mid) 0%, var(--bg-deep) 70%, #0d0518 100%);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ---------------- SCENE ---------------- */
+  #scene{
+    position: fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    z-index: 5;
+    transition: opacity .9s ease, visibility .9s ease;
+  }
+  #scene.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .balloon-layer{
+    position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  }
+
+  .balloon{
+    position:absolute;
+    bottom: -140px;
+    width: 60px;
+    animation: rise linear infinite;
+    opacity: .85;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+  }
+
+  .balloon svg{ width:100%; display:block; }
+
+  @keyframes rise{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    8%{ opacity: .85; }
+    50%{ transform: translateY(-55vh) translateX(18px) rotate(4deg); }
+    100%{ transform: translateY(-115vh) translateX(-14px) rotate(-3deg); opacity: 0; }
+  }
+
+  .heart-core-wrap{
+    position: relative;
+    z-index: 3;
+    width: min(220px, 55vw);
+    aspect-ratio: 1;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .glow-ring{
+    position:absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(181,106,239,0.35) 0%, rgba(181,106,239,0) 70%);
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ transform: scale(1); opacity:.7; }
+    50%{ transform: scale(1.18); opacity: 1; }
+  }
+
+  .heart-svg-wrap{
+    position: relative;
+    width: 100%; height: 100%;
+    animation: heartbeat 1.6s ease-in-out infinite;
+  }
+  @keyframes heartbeat{
+    0%,100%{ transform: scale(1); }
+    15%{ transform: scale(1.08); }
+    30%{ transform: scale(1); }
+    45%{ transform: scale(1.05); }
+    60%{ transform: scale(1); }
+  }
+
+  .half{
+    position:absolute; inset:0;
+    transition: transform 1s cubic-bezier(.6,.05,.2,1), opacity .8s ease .1s;
+  }
+  .half svg{ width:100%; height:100%; }
+
+  .heart-core-wrap.cracked .heart-svg-wrap{ animation: none; }
+  .heart-core-wrap.cracked .half-left{
+    transform: translate(-38px, 24px) rotate(-18deg);
+    opacity: 0;
+  }
+  .heart-core-wrap.cracked .half-right{
+    transform: translate(38px, 24px) rotate(18deg);
+    opacity: 0;
+  }
+
+  .crack-line{
+    position:absolute; inset:0;
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+  .heart-core-wrap.crack-flash .crack-line{ opacity: 1; }
+
+  .hint{
+    position:absolute;
+    bottom: -3rem; left:50%; transform: translateX(-50%);
+    color: var(--purple-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.1rem;
+    white-space: nowrap;
+    opacity: .8;
+    animation: floatHint 2.4s ease-in-out infinite;
+  }
+  @keyframes floatHint{
+    0%,100%{ transform: translateX(-50%) translateY(0); opacity:.55; }
+    50%{ transform: translateX(-50%) translateY(-6px); opacity: 1; }
+  }
+
+  /* ---------------- LETTER STAGE ---------------- */
+  #letter-stage{
+    position: fixed; inset:0; z-index:4;
+    opacity:0; pointer-events:none;
+    transition: opacity 1s ease .25s;
+    overflow:hidden;
+  }
+  #letter-stage.show{ opacity:1; pointer-events:auto; }
+
+  .stage-bg{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(155,79,232,0.35), transparent 45%),
+      radial-gradient(ellipse at 90% 85%, rgba(123,47,214,0.3), transparent 45%),
+      linear-gradient(160deg, #24103f 0%, #180a2c 55%, #12071f 100%);
+  }
+
+  .hearts-bg{
+    position:absolute; inset:0; pointer-events:none; overflow:hidden;
+  }
+  .hbg{
+    position:absolute;
+    opacity: .28;
+    animation: driftSlow 10s ease-in-out infinite;
+  }
+  @keyframes driftSlow{
+    0%,100%{ transform: translateY(0) rotate(var(--r,0deg)); }
+    50%{ transform: translateY(-16px) rotate(calc(var(--r,0deg) + 5deg)); }
+  }
+
+  .close-x{
+    position: fixed; top:18px; right:22px; z-index:10;
+    width:38px; height:38px; border-radius:50%;
+    border: 1px solid rgba(233,217,251,0.3);
+    background: rgba(58,16,82,0.5);
+    color: var(--lavender);
+    font-size:1.1rem; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; backdrop-filter: blur(4px);
+    transition: transform .3s ease, background .3s ease;
+  }
+  .close-x:hover{ transform: rotate(90deg); background: rgba(58,16,82,0.8); }
+
+  .scroll-area{
+    position:relative; height:100%; width:100%;
+    overflow-y:auto; overflow-x:hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .letter-sheet{
+    position:relative;
+    max-width: 620px;
+    margin: 7vh auto 10vh;
+    padding: 3rem 2.6rem 3rem;
+    z-index:2;
+  }
+
+  .names-row{
+    display:flex; align-items:center; justify-content:center;
+    gap: 1.1rem;
+    margin-bottom: 2.2rem;
+    opacity:0;
+    animation: fadeUp 1s ease forwards;
+    animation-delay:.2s;
+  }
+
+  .names-row .name{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.4rem, 8vw, 3.4rem);
+    background: linear-gradient(90deg, var(--purple-2), var(--lavender) 45%, var(--purple-2));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite, fadeUp 1s ease forwards;
+    text-shadow: 0 0 18px rgba(181,106,239,0.55);
+  }
+  @keyframes shimmer{
+    0%{ background-position: 0% center; }
+    100%{ background-position: 200% center; }
+  }
+
+  .names-row .amp{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    color: var(--red-1);
+    text-shadow: 0 0 14px rgba(226,28,61,0.7);
+  }
+
+  .letter-body p{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.08rem, 2.5vw, 1.28rem);
+    line-height: 1.9;
+    color: var(--lavender);
+    margin: 0 0 1.3rem;
+    opacity:0;
+    transform: translateY(14px);
+    animation: fadeUp 1s ease forwards;
+    text-shadow: 0 0 10px rgba(155,79,232,0.25);
+  }
+
+  .letter-body p::first-letter{
+    font-size: 1.5em;
+    color: var(--purple-2);
+    text-shadow: 0 0 12px rgba(181,106,239,0.8);
+    font-weight: 600;
+  }
+
+  .heart-emoji{
+    color: var(--red-1);
+    text-shadow: 0 0 10px rgba(226,28,61,0.8);
+  }
+
+  .signature-block{
+    margin-top: 2.2rem;
+    text-align:center;
+    opacity:0; transform: translateY(14px);
+    animation: fadeUp 1.2s ease forwards;
+  }
+  .signature-block .heart-final{
+    font-size: 2rem;
+    color: var(--red-1);
+    text-shadow: 0 0 16px rgba(226,28,61,0.85);
+    animation: pulseHeart 1.8s ease-in-out infinite;
+    display:inline-block;
+  }
+  @keyframes pulseHeart{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.2); }
+  }
+
+  @keyframes fadeUp{
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .scroll-area::-webkit-scrollbar{ width:8px; }
+  .scroll-area::-webkit-scrollbar-thumb{ background: rgba(233,217,251,0.25); border-radius:4px; }
+  .scroll-area::-webkit-scrollbar-track{ background: transparent; }
+
+  /* burst particles on crack */
+  .burst{
+    position:absolute; inset:0; pointer-events:none; z-index:6;
+  }
+  .spark{
+    position:absolute;
+    width:8px; height:8px;
+    border-radius:50%;
+    background: var(--purple-2);
+    top:50%; left:50%;
+    opacity:0;
+  }
+  .heart-core-wrap.crack-flash .spark{
+    animation: sparkOut .7s ease-out forwards;
+  }
+  @keyframes sparkOut{
+    0%{ opacity:1; transform: translate(-50%,-50%) scale(1); }
+    100%{ opacity:0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div class="balloon-layer" id="balloonLayer"></div>
+
+  <div class="heart-core-wrap" id="heartWrap" role="button" tabindex="0" aria-label="Abrir coração">
+    <div class="glow-ring"></div>
+    <div class="heart-svg-wrap">
+
+      <div class="half half-left">
+        <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <clipPath id="clipLeft"><rect x="0" y="0" width="50" height="90"/></clipPath>
+            <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff4d64"/>
+              <stop offset="55%" stop-color="var(--red-1)"/>
+              <stop offset="100%" stop-color="var(--red-2)"/>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#clipLeft)">
+            <path d="M50 85 C50 85 5 55 5 27 C5 8 20 0 33 0 C42 0 48 6 50 14 C52 6 58 0 67 0 C80 0 95 8 95 27 C95 55 50 85 50 85Z" fill="url(#redGrad)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="half half-right">
+        <svg viewBox="0 0 100 90" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <clipPath id="clipRight"><rect x="50" y="0" width="50" height="90"/></clipPath>
+          </defs>
+          <g clip-path="url(#clipRight)">
+            <path d="M50 85 C50 85 5 55 5 27 C5 8 20 0 33 0 C42 0 48 6 50 14 C52 6 58 0 67 0 C80 0 95 8 95 27 C95 55 50 85 50 85Z" fill="url(#redGrad)"/>
+          </g>
+        </svg>
+      </div>
+
+      <svg class="crack-line" viewBox="0 0 100 90">
+        <path d="M50 6 L44 22 L54 30 L40 46 L52 56 L42 70 L50 82" stroke="#fff2c7" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+      </svg>
+
+      <div class="burst" id="burst"></div>
+    </div>
+  </div>
+
+  <div class="hint">toque no coração</div>
+</div>
+
+<div id="letter-stage">
+  <div class="stage-bg"></div>
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <button class="close-x" id="closeBtn" aria-label="Fechar carta">✕</button>
+
+  <div class="scroll-area">
+    <div class="letter-sheet">
+
+      <div class="names-row">
+        <span class="name">Jucas</span>
+        <span class="amp">&amp;</span>
+        <span class="name">Ju</span>
+      </div>
+
+      <div class="letter-body" id="letterBody"></div>
+
+      <div class="signature-block">
+        <span class="heart-final">❤</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ---------- letter paragraphs ---------- */
+  const paragraphs = [
+    "Amor, eu queria te falar o quanto eu te amo. ❤️",
+    "E não é da boca pra fora, é de verdade, é o que eu sinto. Eu já não sei mais como seria viver sem você, sem o seu beijo, o seu abraço, o seu carinho, as suas mensagens e as nossas brincadeiras. Você se tornou uma parte de mim.",
+    "Eu não sei como agradecer por você ser essa menina tão maravilhosa. Você não faz ideia do quanto é importante para mim. Nunca imaginei que um dia teria uma mulher tão incrível quanto você na minha vida.",
+    "Você é linda, maravilhosa, glamourosa e tem um jeito que me encanta todos os dias. Às vezes eu nem consigo explicar o que sinto quando estou com você. É uma sensação de paz, de felicidade e, principalmente, a certeza de que sou realmente amado.",
+    "Obrigado por existir. Obrigado por escolher estar ao meu lado. Eu prometo continuar fazendo de tudo para te ver feliz, porque o seu sorriso é uma das coisas mais bonitas que existem.",
+    "Eu te amo mais do que qualquer palavra consegue explicar. ❤️"
+  ];
+
+  const body = document.getElementById('letterBody');
+  paragraphs.forEach((text, i) => {
+    const p = document.createElement('p');
+    p.innerHTML = text.replace(/❤️/g, '<span class="heart-emoji">❤</span>');
+    p.style.animationDelay = (0.5 + i * 0.4) + 's';
+    body.appendChild(p);
+  });
+  const totalDelay = 0.5 + paragraphs.length * 0.4;
+  document.querySelector('.signature-block').style.animationDelay = (totalDelay + 0.3) + 's';
+
+  /* ---------- floating balloon hearts (scene) ---------- */
+  const shades = ['#7b2fd6', '#9b4fe8', '#b56aef', '#c9a6f0', '#a349d6'];
+  const balloonLayer = document.getElementById('balloonLayer');
+  let balloonsHtml = '';
+  for(let i=0; i<14; i++){
+    const left = Math.random()*94;
+    const size = 40 + Math.random()*38;
+    const dur = 9 + Math.random()*8;
+    const delay = Math.random()*10;
+    const color = shades[i % shades.length];
+    const color2 = shades[(i+2) % shades.length];
+    balloonsHtml += `
+      <div class="balloon" style="left:${left}%; width:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;">
+        <svg viewBox="0 0 60 90" fill="none">
+          <defs>
+            <radialGradient id="bg${i}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fdf2ff"/>
+              <stop offset="35%" stop-color="${color2}"/>
+              <stop offset="100%" stop-color="${color}"/>
+            </radialGradient>
+          </defs>
+          <path d="M30 62 C30 62 4 40 4 20 C4 6 15 0 22 0 C27 0 30 4 30 10 C30 4 33 0 38 0 C45 0 56 6 56 20 C56 40 30 62 30 62 Z" fill="url(#bg${i})"/>
+          <path d="M28 60 L24 68 L30 66 L28 74" stroke="${color}" stroke-width="1.4" fill="none" opacity="0.8"/>
+          <line x1="30" y1="62" x2="30" y2="88" stroke="${color}" stroke-width="1" opacity="0.55"/>
+        </svg>
+      </div>`;
+  }
+  balloonLayer.innerHTML = balloonsHtml;
+
+  /* ---------- light purple hearts scattered in background of letter ---------- */
+  const heartsBg = document.getElementById('heartsBg');
+  const heartSvg = (x,y,size,delay,rot,opacity) => `
+    <svg class="hbg" viewBox="0 0 32 29" style="left:${x}%; top:${y}%; width:${size}px; --r:${rot}deg; animation-delay:${delay}s; opacity:${opacity};">
+      <path d="M16 29 C16 29 0 18 0 8 C0 2 5 0 9 0 C12.5 0 15 2 16 5 C17 2 19.5 0 23 0 C27 0 32 2 32 8 C32 18 16 29 16 29Z" fill="#c9a6f0"/>
+    </svg>`;
+  const positions = [
+    [5,6,34,0,-8,0.3],[92,10,26,0.5,10,0.25],[10,85,30,1,6,0.28],
+    [88,80,36,0.3,-12,0.3],[45,3,20,0.8,0,0.2],[3,45,24,0.4,-5,0.22],
+    [95,45,28,0.9,8,0.25],[20,95,22,0.6,4,0.2],[75,94,26,1.1,-6,0.22],
+    [55,8,18,0.2,3,0.18],[65,50,20,0.7,-4,0.16]
+  ];
+  heartsBg.innerHTML = positions.map(p => heartSvg(...p)).join('');
+
+  /* ---------- crack burst particles ---------- */
+  const burst = document.getElementById('burst');
+  let sparkHtml = '';
+  for(let i=0;i<16;i++){
+    const angle = (Math.PI*2/16)*i;
+    const dist = 60 + Math.random()*40;
+    const dx = Math.cos(angle)*dist;
+    const dy = Math.sin(angle)*dist;
+    const color = shades[i % shades.length];
+    sparkHtml += `<div class="spark" style="--dx:${dx}px; --dy:${dy}px; background:${color}; animation-delay:${(Math.random()*0.1).toFixed(2)}s;"></div>`;
+  }
+  burst.innerHTML = sparkHtml;
+
+  /* ---------- interaction ---------- */
+  const heartWrap = document.getElementById('heartWrap');
+  const scene = document.getElementById('scene');
+  const stage = document.getElementById('letter-stage');
+  const closeBtn = document.getElementById('closeBtn');
+
+  function openLetter(){
+    heartWrap.classList.add('crack-flash');
+    setTimeout(() => heartWrap.classList.add('cracked'), 120);
+    setTimeout(() => {
+      scene.classList.add('hide');
+      stage.classList.add('show');
+    }, 750);
+  }
+
+  function closeLetter(){
+    stage.classList.remove('show');
+    setTimeout(() => {
+      scene.classList.remove('hide');
+      heartWrap.classList.remove('cracked', 'crack-flash');
+      document.querySelector('.scroll-area').scrollTop = 0;
+    }, 500);
+  }
+
+  heartWrap.addEventListener('click', openLetter);
+  heartWrap.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter' || e.key === ' ') openLetter();
+  });
+  closeBtn.addEventListener('click', closeLetter);
+})();
+</script>
+
+</body>
+</html>
